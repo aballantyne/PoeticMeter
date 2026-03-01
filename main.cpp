@@ -6,7 +6,7 @@ using namespace std;
 enum Length{
     LONG,
     SHORT,
-    UNKOWN
+    UNKNOWN
 };
 
 using Foot = std::vector<Length>;
@@ -34,7 +34,7 @@ bool lineAlinesWithKnownLenghts(vector<Length> knownLengths, vector<Foot> curren
 
     for(int i = 0; i < currentLine.size(); i++){
         for (Length l : currentLine[i]){
-            if((knownLengths[lenghtIndex] != l) && (knownLengths[lenghtIndex] != Length::UNKOWN)){
+            if((knownLengths[lenghtIndex] != l) && (knownLengths[lenghtIndex] != Length::UNKNOWN)){
                 return false;
             }
             lenghtIndex++;
@@ -42,7 +42,7 @@ bool lineAlinesWithKnownLenghts(vector<Length> knownLengths, vector<Foot> curren
     }
     return true; 
 }
-vector<vector<Foot> > getAllPossible(vector<vector<Foot>> possibleMeter, vector<Length> knownLengths, vector<Foot> currentLine = {}, int footIndex = 0){
+vector<vector<Foot> > getAllPossible(const vector<vector<Foot>>& possibleMeter, const vector<Length>& knownLengths, vector<Foot> currentLine = {}, int footIndex = 0){
     int currentVowelCount = getNumberOfVowelsInCurrentLine(currentLine);
     int totalVowelCount = knownLengths.size();
 
@@ -100,6 +100,19 @@ void displayAllPossibleMeter(vector<vector<Foot> > allPossibleMeters){
     }
 
 }
+string lengthToString(vector<Length> input){
+    string output;
+    for(Length l : input){
+        if (l == Length::LONG){
+            output += "-";
+        }else if (l == Length::SHORT){
+            output += "u";
+        }else if (l == Length::UNKNOWN){
+            output += "x";
+        } 
+    }
+    return output;
+}
 vector<Length> stringToLength(string input){
     vector<Length> output; 
     for(char c : input){
@@ -108,7 +121,7 @@ vector<Length> stringToLength(string input){
         }else if (c == 'u'){
             output.push_back(Length::SHORT);
         }else if (c == 'x'){
-            output.push_back(Length::UNKOWN);
+            output.push_back(Length::UNKNOWN);
         }
     }
     return output; 
@@ -131,7 +144,7 @@ void replaceString(std::string& text,
 
 const string DIPTHONG_SYMBOL = "@";
 const string DIGRAPH_SYMBOL  = "?";
-const string SHORT_VOWEL     = "$";
+const string SHORT_VOWEL_SYMBOL     = "$";
 
 // If something is wrong there is probably an error with this list
 string replaceDipthongsAndDigraph(string input){
@@ -139,7 +152,7 @@ string replaceDipthongsAndDigraph(string input){
     vector<string> digraphs   = {"qu", "ch", "th", "ph"};
     vector<string> dipthongs  = {"au", "ae", "oe", "ui", "eu", "ei", "oi"};
 
-    replaceString(output,"que", DIGRAPH_SYMBOL + SHORT_VOWEL); // marks que as a short vowel
+    replaceString(output,"que", DIGRAPH_SYMBOL + SHORT_VOWEL_SYMBOL); // marks que as a short vowel
 
     for (string digraph : digraphs){
         replaceString(output,digraph, DIGRAPH_SYMBOL);
@@ -149,13 +162,57 @@ string replaceDipthongsAndDigraph(string input){
     }
     return output; 
 }
+// taken from stackoverflow
+bool isVowel(char c) {
+    c = tolower(c);
+
+    if (c=='a'||c=='e'||c=='i'||c=='o'||c=='u')
+        return true;
+
+    if (c==DIPTHONG_SYMBOL[0])  // '@'
+        return true;
+
+    if (c==SHORT_VOWEL_SYMBOL[0]) // '$'
+        return true;
+
+    return false;
+}
+void setUpKnownLenghtAndPosition(string input, vector<Length>& knownLength, vector<int>& vowelPosition){
+    knownLength.clear();
+    vowelPosition.clear();
+
+    for (int i = 0; i < input.length(); i++){
+        if (isVowel(input[i]) ){
+            knownLength.push_back(Length::UNKNOWN);
+            vowelPosition.push_back(i);
+        }
+    }
+}
+void markLongAndShortByNature(string input, vector<Length>& knownLength, vector<int>& vowelPosition){
+    for(int i = 0; i < knownLength.size(); i++){
+        if (input[vowelPosition[i]] == DIPTHONG_SYMBOL[0]){
+            knownLength[i] = Length::LONG;
+        }
+        if (input[vowelPosition[i]] == SHORT_VOWEL_SYMBOL[0]){
+            knownLength[i] = Length::SHORT;
+        }
+    }
+}
 int main(){
     string input = "arma virumque cano troiae qui primus ab oris"; 
-    cout << replaceDipthongsAndDigraph(input) << endl;
+    string modifiedString =  replaceDipthongsAndDigraph(input);
+    cout << modifiedString << endl;  
+    vector<Length> knownLength;
+    vector<int> vowelPosition;
+
+    setUpKnownLenghtAndPosition(modifiedString,knownLength, vowelPosition);
+    markLongAndShortByNature(modifiedString,knownLength, vowelPosition);
+    cout << lengthToString(knownLength) << endl; 
+
     // Counted 15 vowels automate this later
 
     // vector<Length> inputedKnownLengths =  stringToLength("-xx-uxx---xxxxx");
-    // displayAllPossibleMeter(getAllPossible(DACTYLIC_HEXAMETER, inputedKnownLengths));
+    displayAllPossibleMeter(getAllPossible(DACTYLIC_HEXAMETER, knownLength));
 
     return 0; 
 }
@@ -187,4 +244,13 @@ Given  "-xx-uxx---xxxxx" for "arma virumque cano troiae qui primus ab oris"
 
 -uu|-uu|--|--|-uu|--
 -uu|-uu|--|--|-uu|-u
+*/
+
+/* Using long by nature (dipthong) and short by nature (que)
+arma virum?$ cano tr@@ ?i primus ab oris
+xxxxuxx--xxxxxx
+-uu|-uu|--|--|-uu|--
+-uu|-uu|--|--|-uu|-u
+-uu|-uu|--|-uu|--|--
+-uu|-uu|--|-uu|--|-u
 */
