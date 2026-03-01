@@ -115,26 +115,31 @@ vector<Length> stringToLength(string input){
 }
 
 void replaceString(std::string& text,
-                 const std::string& target,
-                 char replacement)
+                   const std::string& target,
+                   const std::string& replacement)
 {
+    if (target.empty()) return;  // safety guard
+
     size_t pos = 0;
 
     while ((pos = text.find(target, pos)) != std::string::npos)
     {
-        text.replace(pos, target.length(), 1, replacement);
-        pos += 1;  
+        text.replace(pos, target.length(), replacement);
+        pos += replacement.length();  
     }
 }
 
-const char DIPTHONG_SYMBOL = '@';
-const char DIGRAPH_SYMBOL = '$';
+const string DIPTHONG_SYMBOL = "@";
+const string DIGRAPH_SYMBOL  = "?";
+const string SHORT_VOWEL     = "$";
 
 // If something is wrong there is probably an error with this list
 string replaceDipthongsAndDigraph(string input){
     string output = input; 
     vector<string> digraphs   = {"qu", "ch", "th", "ph"};
     vector<string> dipthongs  = {"au", "ae", "oe", "ui", "eu", "ei", "oi"};
+
+    replaceString(output,"que", DIGRAPH_SYMBOL + SHORT_VOWEL); // marks que as a short vowel
 
     for (string digraph : digraphs){
         replaceString(output,digraph, DIGRAPH_SYMBOL);
