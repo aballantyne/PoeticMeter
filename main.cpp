@@ -113,13 +113,44 @@ vector<Length> stringToLength(string input){
     }
     return output; 
 }
+
+void replaceString(std::string& text,
+                 const std::string& target,
+                 char replacement)
+{
+    size_t pos = 0;
+
+    while ((pos = text.find(target, pos)) != std::string::npos)
+    {
+        text.replace(pos, target.length(), 1, replacement);
+        pos += 1;  
+    }
+}
+
+const char DIPTHONG_SYMBOL = '@';
+const char DIGRAPH_SYMBOL = '$';
+
+// If something is wrong there is probably an error with this list
+string replaceDipthongsAndDigraph(string input){
+    string output = input; 
+    vector<string> digraphs   = {"qu", "ch", "th", "ph"};
+    vector<string> dipthongs  = {"au", "ae", "oe", "ui", "eu", "ei", "oi"};
+
+    for (string digraph : digraphs){
+        replaceString(output,digraph, DIGRAPH_SYMBOL);
+    }
+    for (string dipthong : dipthongs){
+        replaceString(output,dipthong, DIPTHONG_SYMBOL);
+    }
+    return output; 
+}
 int main(){
     string input = "arma virumque cano troiae qui primus ab oris"; 
-    
+    cout << replaceDipthongsAndDigraph(input) << endl;
     // Counted 15 vowels automate this later
 
-    vector<Length> inputedKnownLengths =  stringToLength("-xx-uxx---xxxxx");
-    displayAllPossibleMeter(getAllPossible(DACTYLIC_HEXAMETER, inputedKnownLengths));
+    // vector<Length> inputedKnownLengths =  stringToLength("-xx-uxx---xxxxx");
+    // displayAllPossibleMeter(getAllPossible(DACTYLIC_HEXAMETER, inputedKnownLengths));
 
     return 0; 
 }
